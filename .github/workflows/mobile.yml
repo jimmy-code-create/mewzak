@@ -53,6 +53,12 @@ jobs:
       - name: Initialise Android project
         run: npx tauri android init --ci
 
+      # `android init` writes the default Tauri launcher icons into the generated
+      # project. Regenerate them from the branded mark so the APK does not ship
+      # with the stock Tauri icon.
+      - name: Apply branded app icon to Android project
+        run: npx tauri icon src-tauri/icons/icon.png
+
       - name: Build debug APK
         run: npx tauri android build --debug --apk
 
@@ -108,6 +114,11 @@ jobs:
 
       - name: Initialise iOS project
         run: npx tauri ios init --ci
+
+      # `ios init` also writes the stock Tauri icon; regenerate the asset catalog
+      # from the branded mark before building.
+      - name: Apply branded app icon to iOS project
+        run: npx tauri icon src-tauri/icons/icon.png
 
       - name: Build for the iOS simulator (no signing required)
         run: npx tauri ios build --debug --target aarch64-sim
