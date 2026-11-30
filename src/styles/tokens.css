@@ -996,19 +996,9 @@ svg.lucide {
   line-height: 0.94;
   display: inline-block;
   position: relative;
-  padding-right: 0.18em;
+  padding-right: 0.04em;
   color: currentColor;
   transform: translateY(-0.01em);
-}
-
-.wm-tail {
-  position: absolute;
-  right: -0.28em;
-  bottom: -0.06em;
-  width: 0.92em;
-  height: 0.42em;
-  color: var(--accent);
-  overflow: visible;
 }
 
 .logo-lockup {
@@ -1019,7 +1009,7 @@ svg.lucide {
   line-height: 1;
 }
 
-.cat-mark {
+.pulse-mark {
   display: inline-block;
   flex: none;
 }
@@ -1059,8 +1049,8 @@ svg.lucide {
   pointer-events: none;
 }
 
-.app-icon .cat-mark {
-  filter: drop-shadow(0 3px 8px rgba(20, 12, 40, 0.18));
+.app-icon .pulse-mark {
+  filter: drop-shadow(0 4px 12px rgba(22, 6, 34, 0.28));
 }
 
 .icon-sizes {

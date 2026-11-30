@@ -1735,7 +1735,7 @@ function SettingsScreen() {
 
       <div className="ph-about-version">
         <Logo size={17} />
-        <span>Mewzak 0.5.0 · Music with soft paws</span>
+        <span>Mewzak 0.5.1 · Music with soft paws</span>
         <span>Music streams from Audius.</span>
       </div>
     </div>

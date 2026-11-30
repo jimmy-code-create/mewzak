@@ -25,7 +25,7 @@ import { BrandView } from './views/BrandView';
 import { TokensView } from './views/TokensView';
 import { ComponentsView } from './views/ComponentsView';
 import { MicrocopyView } from './views/MicrocopyView';
-import { CatMark, Logo } from './components/Brand';
+import { PulseMark, Logo } from './components/Brand';
 import { Phase2View } from './phase2/Phase2View';
 import { DownloadMenu } from './phase2/ui';
 
@@ -138,7 +138,7 @@ function DesktopChrome({ os }: { os: 'mac' | 'win' }) {
     return (
       <div className="win-chrome win-chrome--win">
         <div className="win-app-title">
-          <CatMark size={14} />
+          <PulseMark size={14} />
           <span>Mewzak</span>
         </div>
         <div className="win-controls" aria-hidden="true">
@@ -364,7 +364,7 @@ function Studio() {
 
       <footer className="studio-foot">
         <span className="mini-logo">
-          <CatMark size={18} gradient />
+          <PulseMark size={18} gradient />
           <span className="wordmark">mewzak</span>
           <span>· design studio</span>
         </span>

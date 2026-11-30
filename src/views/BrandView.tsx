@@ -1,6 +1,6 @@
 import {
   AppIcon,
-  CatMark,
+  PulseMark,
   Logo,
   Mascot,
   MASCOT_STATES,
@@ -81,7 +81,7 @@ export function BrandView() {
             <div className="brand-slab-row">
               <Wordmark size={30} />
               <span className="brand-slab-label">Wordmark</span>
-              <CatMark size={30} gradient />
+              <PulseMark size={30} gradient />
               <span className="brand-slab-label">Mark</span>
             </div>
             <p>
@@ -101,7 +101,7 @@ export function BrandView() {
             <div className="brand-slab-row">
               <Wordmark size={30} />
               <span className="brand-slab-label">Wordmark</span>
-              <CatMark size={30} mono />
+              <PulseMark size={30} mono />
               <span className="brand-slab-label">Tinted mark</span>
             </div>
             <p>
@@ -161,7 +161,7 @@ export function BrandView() {
             </div>
             <div className="clearspace">
               <span className="clearspace-box">
-                <CatMark size={54} gradient />
+                <PulseMark size={54} gradient />
               </span>
               <div>
                 <strong>Clearspace</strong>

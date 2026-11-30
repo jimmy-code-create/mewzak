@@ -1307,54 +1307,6 @@
   pointer-events: none;
 }
 
-.p2-mesh-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(48px);
-  opacity: 0.82;
-  mix-blend-mode: screen;
-  animation: p2-mesh-drift 17s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.p2-mesh-blob:nth-child(1) {
-  width: 46%;
-  aspect-ratio: 1;
-  left: 6%;
-  top: -18%;
-  background: var(--p2-mesh-a);
-}
-
-.p2-mesh-blob:nth-child(2) {
-  width: 42%;
-  aspect-ratio: 1;
-  right: 2%;
-  top: -8%;
-  background: var(--p2-mesh-b);
-  animation-duration: 21s;
-  animation-delay: -8s;
-}
-
-.p2-mesh-blob:nth-child(3) {
-  width: 52%;
-  aspect-ratio: 1;
-  left: 28%;
-  bottom: -40%;
-  background: var(--p2-mesh-c);
-  animation-duration: 25s;
-  animation-delay: -13s;
-}
-
-.p2-mesh-blob:nth-child(4) {
-  width: 34%;
-  aspect-ratio: 1;
-  right: 24%;
-  bottom: -28%;
-  background: var(--p2-mesh-d);
-  animation-duration: 19s;
-  animation-delay: -4s;
-}
-
 .p2-mesh-grain {
   position: absolute;
   inset: 0;
@@ -3533,7 +3485,6 @@
 
 /* Motion / transparency fallbacks */
 
-[data-motion='off'] .p2-scope .p2-mesh-blob,
 [data-motion='off'] .p2-scope .p2-eq i,
 [data-motion='off'] .p2-scope .p2-earcon {
   animation: none !important;
@@ -3544,7 +3495,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .p2-scope .p2-mesh-blob,
   .p2-scope .p2-eq i {
     animation: none !important;
   }

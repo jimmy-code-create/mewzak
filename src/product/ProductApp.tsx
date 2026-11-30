@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, ListMusic, Plus, Trash2, X } from 'lucide-react';
 import { OnboardingFlow, loadSession, type P2Session } from '../phase2/Onboarding';
-import { CatMark } from '../components/Brand';
+import { PulseMark } from '../components/Brand';
 import { DesktopApp } from '../desktop/DesktopApp';
 import { PhoneApp } from '../phone/PhoneApp';
 import { AppProvider, useApp, type AppProfile } from '../store';
@@ -50,7 +50,7 @@ function BootScreen({ state, message, onRetry }: { state: BootState; message?: s
       <main className="product-boot-splash">
         <div className="product-boot-brand">
           <span className="product-boot-mark">
-            <CatMark size={46} gradient />
+            <PulseMark size={46} gradient />
           </span>
           <span className="product-boot-wordmark">mewzak</span>
           <p className="product-boot-tagline">Music with soft paws.</p>

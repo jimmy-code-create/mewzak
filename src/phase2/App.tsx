@@ -881,10 +881,6 @@ function ProfileScreen({
     <div className="p2-profile">
       <div className="p2-profile-hero">
         <div className="p2-mesh" aria-hidden="true">
-          <span className="p2-mesh-blob" />
-          <span className="p2-mesh-blob" />
-          <span className="p2-mesh-blob" />
-          <span className="p2-mesh-blob" />
           <span className="p2-mesh-grain" />
         </div>
         <div className="p2-status-float">

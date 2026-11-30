@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Eye, EyeOff, Flame, Sparkles } from 'lucide-react';
-import { CatMark } from '../components/Brand';
+import { PulseMark } from '../components/Brand';
 import { useApp } from '../store';
 import { submitAuth, type AuthMode } from './auth';
 import {
@@ -110,49 +110,143 @@ function WelcomeEqualizer() {
   );
 }
 
-/** The intro's one loud object: the new record mark, a spinning groove,
-    and the smallest possible streak preview. Decorative, never interactive. */
-function WelcomeStage({ slide }: { slide: number }) {
+/* ── Intro scene: two real nights, one story ─────────────────────────────── */
+
+/* Deterministic behind-the-scenes values, so the scene paints the same on every
+   render instead of reshuffling when React commits. */
+const SCENE_SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  x: (i * 71 + 13) % 100,
+  y: 14 + ((i * 37) % 62),
+  size: 1.5 + ((i * 13) % 5) * 0.7,
+  delay: -((i * 617) % 9000),
+  duration: 7200 + ((i * 941) % 5200),
+}));
+
+const SCENE_NOTES = Array.from({ length: 4 }, (_, i) => ({
+  left: 60 + ((i * 11) % 20),
+  top: 44 + ((i * 13) % 18),
+  delay: i * 1500,
+  duration: 6400 + i * 900,
+  size: 13 + (i % 3) * 4,
+}));
+
+/* Frame one: the climb, with dinner. Frame two: the rooftop, where the music is. */
+const SCENE_FRAMES = [
+  { id: 'climb', src: '/scenes/cat-climb.jpg' },
+  { id: 'vibe', src: '/scenes/cat-vibe.jpg' },
+];
+
+/** The intro background: two cinematic frames, animated like a camera drifting
+    through a wet night. Purely decorative; no logo sits in the hero. */
+function WelcomeScene({ slide }: { slide: number }) {
+  const frame = slide === 0 ? 0 : 1;
   return (
-    <div className="p2-welcome-stage" aria-hidden="true">
-      <span className="p2-stage-halo" />
-      <span className="p2-stage-orbit p2-stage-orbit--a" />
-      <span className="p2-stage-orbit p2-stage-orbit--b" />
-      <span className="p2-stage-disc">
-        <span className="p2-stage-grooves" />
-      </span>
-      <span className="p2-stage-mark">
-        <CatMark size={82} gradient />
-      </span>
-      <span className="p2-stage-label p2-stage-label--left">MZK · 00{slide + 1}</span>
-      <span className="p2-stage-label p2-stage-label--right">side a</span>
-      <span className="p2-stage-bars">
-        {EQ_BARS.slice(0, 5).map((height, index) => (
+    <div className="p2-scene" data-slide={slide} aria-hidden="true">
+      {SCENE_FRAMES.map((item, index) => (
+        <span key={item.id} className={classNames('p2-plate', index === frame && 'is-on')}>
+          <img src={item.src} alt="" draggable={false} decoding="async" />
+        </span>
+      ))}
+
+      <div className="p2-scene-bloom" />
+      <div className="p2-scene-rain" />
+      <div className="p2-scene-rain p2-scene-rain--near" />
+
+      <div className="p2-scene-particles">
+        {SCENE_SPARKS.map((spark, i) => (
           <i
-            key={index}
+            key={i}
             style={{
-              height: `${Math.round(height * 100)}%`,
-              animationDelay: `${index * -180}ms`,
+              left: `${spark.x}%`,
+              top: `${spark.y}%`,
+              width: `${spark.size}px`,
+              height: `${spark.size}px`,
+              animationDelay: `${spark.delay}ms`,
+              animationDuration: `${spark.duration}ms`,
             }}
           />
         ))}
-      </span>
-      <span className="p2-stage-streak">
-        <span className="p2-stage-flame">
-          <Flame size={12} strokeWidth={2.3} />
+      </div>
+
+      {slide === 1 ? (
+        <div className="p2-scene-notes">
+          {SCENE_NOTES.map((note, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${note.left}%`,
+                top: `${note.top}%`,
+                fontSize: `${note.size}px`,
+                animationDelay: `${note.delay}ms`,
+                animationDuration: `${note.duration}ms`,
+              }}
+            >
+              ♪
+            </i>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="p2-scene-grain" />
+      <span className="p2-scene-ghost">0{slide + 1}</span>
+    </div>
+  );
+}
+
+/** The app caught inside the rooftop frame: a live player card over the music. */
+function ScenePromo() {
+  return (
+    <div className="p2-promo" aria-hidden="true">
+      <div className="p2-promo-head">
+        <PulseMark size={18} gradient />
+        <span className="p2-promo-name">mewzak</span>
+        <span className="p2-promo-live">
+          <i /> live
         </span>
-        <b>01</b>
-        <span>day one</span>
-        <span className="p2-stage-week">
-          {Array.from({ length: 7 }, (_, index) => (
-            <i key={index} className={index === 0 ? 'is-on' : ''} />
+      </div>
+      <div className="p2-promo-body">
+        <span className="p2-promo-art">
+          <PulseMark size={17} gradient />
+        </span>
+        <span className="p2-promo-meta">
+          <b>Rooftop, 9:41 pm</b>
+          <small>her quiet mix · 1,204 listening</small>
+        </span>
+        <span className="p2-promo-eq">
+          {[0.5, 0.9, 0.62, 1, 0.7].map((bar, i) => (
+            <i
+              key={i}
+              style={{
+                height: `${Math.round(bar * 100)}%`,
+                animationDelay: `${i * -130}ms`,
+                animationDuration: `${820 + i * 90}ms`,
+              }}
+            />
           ))}
         </span>
+      </div>
+      <span className="p2-promo-track">
+        <i />
       </span>
-      <span className="p2-stage-spark p2-stage-spark--a">✦</span>
-      <span className="p2-stage-spark p2-stage-spark--b">✦</span>
-      <span className="p2-stage-spark p2-stage-spark--c">✦</span>
     </div>
+  );
+}
+
+/** A small, honest preview of the streak: day one, one light on. */
+function WelcomeStreak() {
+  return (
+    <span className="p2-welcome-streak">
+      <span className="p2-welcome-flame">
+        <Flame size={12} strokeWidth={2.3} />
+      </span>
+      <b>01</b>
+      <span className="p2-welcome-streak-label">day one</span>
+      <span className="p2-welcome-week" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, index) => (
+          <i key={index} className={index === 0 ? 'is-on' : ''} />
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -704,12 +798,8 @@ export function OnboardingFlow({
           data-slide={slide}
           key="welcome"
         >
-          <div className="p2-stagger-1">
-            <WelcomeStage slide={slide} />
-          </div>
-
           <div
-            className="p2-carousel p2-stagger-2"
+            className="p2-carousel p2-stagger-1"
             onPointerDown={onCarouselPointerDown}
             onPointerUp={onCarouselPointerUp}
             onPointerCancel={onCarouselPointerCancel}
@@ -731,7 +821,7 @@ export function OnboardingFlow({
             ))}
           </div>
 
-          <div className="p2-carousel-foot p2-stagger-3">
+          <div className="p2-carousel-foot p2-stagger-2">
             <P2Dots
               count={ONBOARDING_SLIDES.length}
               active={slide}
@@ -741,10 +831,10 @@ export function OnboardingFlow({
               }}
               labels={ONBOARDING_SLIDES.map((s) => s.eyebrow)}
             />
-            <span className="p2-carousel-index">0{slide + 1} / 03</span>
+            <WelcomeStreak />
           </div>
 
-          <div className="p2-auth-actions p2-stagger-4">
+          <div className="p2-auth-actions p2-stagger-3">
             <P2Button variant="gradient" block onClick={() => openEmail('create')}>
               {SIGN_IN.emailCta}
             </P2Button>
@@ -753,13 +843,13 @@ export function OnboardingFlow({
             </P2Button>
           </div>
 
-          <p className="p2-signin-link p2-stagger-5">
+          <p className="p2-signin-link p2-stagger-4">
             Already have an account?{' '}
             <button type="button" onClick={() => openEmail('login')}>
               Sign in
             </button>
           </p>
-          <p className="p2-flow-note p2-stagger-5">
+          <p className="p2-flow-note p2-stagger-4">
             {localOnly ? SIGN_IN.localWelcomeNote : SIGN_IN.legal}
           </p>
         </div>
@@ -1140,7 +1230,10 @@ export function OnboardingFlow({
             style={{ background }}
           />
         ))}
+        <WelcomeScene slide={slide} />
       </div>
+
+      {step === 'welcome' && slide === 1 ? <ScenePromo /> : null}
 
       <div className="p2-onboard-inner">
         <header className="p2-onboard-top">

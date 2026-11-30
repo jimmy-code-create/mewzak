@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Art } from '../components/ui';
-import { CatMark } from '../components/Brand';
+import { PulseMark } from '../components/Brand';
 import type { PaletteKey } from '../data';
 import { BIRTHDAY, dateMonths, DOWNLOAD_PLATFORMS, SHELL } from './copy';
 
@@ -83,7 +83,7 @@ export function avatarStyle(seed: string): CSSProperties {
 export function P2Wordmark({ size = 22 }: { size?: number }) {
   return (
     <span className="p2-wordmark" aria-label="Mewzak">
-      <CatMark size={size} />
+      <PulseMark size={size} />
       <b>Mewzak</b>
     </span>
   );
