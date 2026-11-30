@@ -1,0 +1,43 @@
+name: Release page assets
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release-assets:
+    name: Web build + branded logo
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Package web build and logo
+        run: |
+          set -e
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+          (cd dist && zip -qr "../release/mewzak-web-${VERSION}.zip" .)
+          cp src-tauri/icons/icon.png "release/Mewzak-${VERSION}-logo.png"
+          cp public/mewzak-icon.svg "release/Mewzak-${VERSION}-logo.svg"
+
+      - name: Attach assets to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Mewzak ${{ github.ref_name }}
+          fail_on_unmatched_files: true
+          files: release/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

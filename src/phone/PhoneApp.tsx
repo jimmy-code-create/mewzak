@@ -55,6 +55,7 @@ import {
 } from '../data';
 import { useSourceSearch } from '../product/search';
 import { Logo, Mascot } from '../components/Brand';
+import { StreakBadge } from '../components/ListeningStreak';
 import {
   AlbumCard,
   Art,
@@ -300,9 +301,12 @@ function HomeScreen() {
             <em>{first}.</em>
           </h1>
         </div>
-        <button className="ph-avatar" onClick={() => nav('phone', 'profile')} aria-label="Open profile">
-          <span>{initials}</span>
-        </button>
+        <div className="ph-home-side">
+          <StreakBadge compact />
+          <button className="ph-avatar" onClick={() => nav('phone', 'profile')} aria-label="Open profile">
+            <span>{initials}</span>
+          </button>
+        </div>
       </header>
 
       <div className="ph-home-tools">
@@ -1731,7 +1735,7 @@ function SettingsScreen() {
 
       <div className="ph-about-version">
         <Logo size={17} />
-        <span>Mewzak 0.3.0 · Phase 3</span>
+        <span>Mewzak 0.5.0 · Music with soft paws</span>
         <span>Music streams from Audius.</span>
       </div>
     </div>

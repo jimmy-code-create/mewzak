@@ -2924,3 +2924,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.dk-side > .mzk-streak {
+  margin: -4px 2px 14px;
+  align-self: flex-start;
+}

@@ -187,6 +187,7 @@
 
 .p2-wordmark b {
   font-weight: 500;
+  text-transform: lowercase;
 }
 
 .p2-sr {
@@ -819,6 +820,79 @@
   transition: opacity 420ms linear;
 }
 
+/* Each intro page gets its own gradient. The three layers crossfade with the
+   carousel, and the whole atmosphere fades out when onboarding leaves page 1. */
+.p2-welcome-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 620ms var(--p2-ease);
+}
+
+.p2-welcome-atmosphere.is-on {
+  opacity: 1;
+}
+
+.p2-welcome-gradient {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms var(--p2-ease);
+  will-change: opacity;
+}
+
+.p2-welcome-gradient.is-on {
+  opacity: 1;
+}
+
+.p2-welcome-atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(85% 60% at 50% 0%, rgba(8, 5, 24, 0) 42%, rgba(8, 5, 24, 0.34) 100%),
+    linear-gradient(180deg, rgba(8, 5, 24, 0.16), transparent 30%, rgba(8, 5, 24, 0.26));
+}
+
+/* A small live equalizer replaces the old top-right orb. */
+.p2-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 58px;
+  height: 30px;
+  padding: 0 1px;
+  filter: drop-shadow(0 0 9px rgba(255, 138, 212, 0.3));
+}
+
+.p2-eq i {
+  display: block;
+  flex: 1;
+  min-width: 3px;
+  max-width: 6px;
+  height: 50%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e0d2ff 0%, #b06bff 48%, #ff8ad4 100%);
+  transform-origin: bottom;
+  animation: p2-eq-pulse 1.1s ease-in-out infinite alternate;
+  opacity: 0.9;
+}
+
+@keyframes p2-eq-pulse {
+  from {
+    transform: scaleY(0.42);
+    opacity: 0.55;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 .p2-onboard.is-finishing {
   background: transparent;
   pointer-events: none;
@@ -870,6 +944,45 @@
   align-items: center;
   gap: 8px;
   flex: none;
+}
+
+.p2-welcome-signal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.p2-welcome-signal .p2-eq {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 26px;
+}
+
+.p2-signal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 236, 0.5);
+  white-space: nowrap;
+}
+
+.p2-signal-label i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff9acb;
+  box-shadow: 0 0 8px rgba(255, 138, 212, 0.7);
+  animation: p2-signal-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes p2-signal-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
 }
 
 .p2-step-count {
@@ -1025,8 +1138,330 @@
 }
 
 .p2-flow--welcome {
-  justify-content: center;
-  gap: 22px;
+  justify-content: flex-start;
+  gap: 14px;
+  padding-top: 2px;
+  --stage-a: #8b5cf6;
+  --stage-b: #ff8ad4;
+  --stage-rgb: 155, 92, 255;
+}
+
+.p2-flow--welcome[data-slide='1'] {
+  --stage-a: #c13bbd;
+  --stage-b: #ff5cdb;
+  --stage-rgb: 220, 76, 197;
+}
+
+.p2-flow--welcome[data-slide='2'] {
+  --stage-a: #5c4ce0;
+  --stage-b: #d05bb6;
+  --stage-rgb: 114, 92, 240;
+}
+
+.p2-flow--welcome > .p2-stagger-1 {
+  flex: none;
+}
+
+/* The record stage is the intro's logo moment: new mark, moving groove,
+   a soft halo and one tiny streak. The header keeps the wordmark and signal. */
+.p2-welcome-stage {
+  position: relative;
+  width: 100%;
+  height: 162px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  margin-top: -2px;
+}
+
+.p2-stage-halo {
+  position: absolute;
+  width: 218px;
+  height: 218px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--stage-rgb), 0.34), transparent 66%);
+  filter: blur(6px);
+  animation: p2-stage-breathe 5.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.p2-stage-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 246, 236, 0.14);
+  pointer-events: none;
+}
+
+.p2-stage-orbit--a {
+  width: 188px;
+  height: 188px;
+  border-style: dashed;
+  border-color: rgba(var(--stage-rgb), 0.42);
+  animation: p2-stage-spin 32s linear infinite;
+}
+
+.p2-stage-orbit--b {
+  width: 218px;
+  height: 218px;
+  border-color: rgba(255, 246, 236, 0.08);
+  animation: p2-stage-spin 48s linear infinite reverse;
+}
+
+.p2-stage-disc {
+  position: absolute;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(10, 5, 22, 0.96) 0 39%, transparent 40%),
+    conic-gradient(
+      from 220deg,
+      rgba(255, 255, 255, 0.18),
+      transparent 22%,
+      rgba(255, 255, 255, 0.06) 48%,
+      transparent 68%,
+      rgba(255, 255, 255, 0.16)
+    ),
+    linear-gradient(145deg, var(--stage-a), var(--stage-b));
+  box-shadow:
+    0 30px 70px rgba(5, 2, 16, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 46px rgba(5, 2, 16, 0.48);
+}
+
+.p2-stage-grooves {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.16) 0 1px,
+    transparent 1.4px 7px
+  );
+  mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+  animation: p2-stage-spin 26s linear infinite;
+  opacity: 0.7;
+}
+
+.p2-stage-mark {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 10px 22px rgba(5, 2, 16, 0.5));
+  animation: p2-stage-float 5.6s ease-in-out infinite;
+}
+
+.p2-stage-label {
+  position: absolute;
+  z-index: 3;
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 236, 0.38);
+  white-space: nowrap;
+}
+
+.p2-stage-label--left {
+  left: 1px;
+  top: 19px;
+}
+
+.p2-stage-label--right {
+  right: 1px;
+  top: 38px;
+}
+
+.p2-stage-bars {
+  position: absolute;
+  left: 4px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  width: 32px;
+  height: 24px;
+  opacity: 0.55;
+}
+
+.p2-stage-bars i {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #e6d8ff, var(--stage-b));
+  transform-origin: bottom;
+  animation: p2-eq-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.p2-stage-streak {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 9px 0 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 190, 145, 0.26);
+  background: rgba(22, 11, 40, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(5, 2, 16, 0.2);
+  animation: p2-stage-rise 700ms var(--p2-ease) 360ms both;
+}
+
+.p2-stage-flame {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #2a0d18;
+  background: radial-gradient(circle at 35% 25%, #ffe0b8, #ff9b63 48%, #ff5b86);
+  box-shadow: 0 0 12px rgba(255, 122, 92, 0.42);
+  animation: p2-stage-flame 1.9s ease-in-out infinite;
+}
+
+.p2-stage-streak b {
+  font-family: var(--p2-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff6ec;
+}
+
+.p2-stage-streak > span:not(.p2-stage-flame):not(.p2-stage-week) {
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 236, 0.52);
+  white-space: nowrap;
+}
+
+.p2-stage-week {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  padding-left: 5px;
+  border-left: 1px solid rgba(255, 246, 236, 0.14);
+}
+
+.p2-stage-week i {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgba(255, 246, 236, 0.22);
+}
+
+.p2-stage-week i.is-on {
+  background: #ffb078;
+  box-shadow: 0 0 6px rgba(255, 158, 102, 0.7);
+}
+
+.p2-stage-spark {
+  position: absolute;
+  z-index: 2;
+  font-size: 10px;
+  color: rgba(255, 220, 196, 0.7);
+  animation: p2-stage-spark 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.p2-stage-spark--a {
+  left: 30px;
+  top: 36px;
+  animation-delay: -1.2s;
+}
+
+.p2-stage-spark--b {
+  right: 34px;
+  top: 82px;
+  font-size: 7px;
+  animation-delay: -2.8s;
+}
+
+.p2-stage-spark--c {
+  left: 48px;
+  bottom: 28px;
+  font-size: 6px;
+  animation-delay: -4.1s;
+}
+
+/* Intro typography tightens to make room for the stage. */
+.p2-flow--welcome .p2-carousel {
+  min-height: 214px;
+}
+
+.p2-flow--welcome .p2-slide {
+  gap: 10px;
+}
+
+.p2-flow--welcome .p2-eyebrow {
+  align-self: flex-start;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 246, 236, 0.16);
+  border-radius: 999px;
+  background: rgba(15, 7, 32, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 9px;
+  opacity: 0.9;
+}
+
+.p2-flow--welcome .p2-slide-title {
+  font-size: clamp(38px, 10.6cqw, 64px);
+  line-height: 0.93;
+}
+
+.p2-flow--welcome .p2-slide p {
+  font-size: 13px;
+  line-height: 1.52;
+  max-width: 34ch;
+}
+
+.p2-flow--welcome .p2-carousel-foot {
+  margin-top: 0;
+}
+
+.p2-flow--welcome .p2-auth-actions {
+  gap: 9px;
+}
+
+@keyframes p2-stage-breathe {
+  0%, 100% { opacity: 0.58; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes p2-stage-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes p2-stage-float {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes p2-stage-flame {
+  0%, 100% { transform: scale(1) rotate(-4deg); filter: brightness(1); }
+  32% { transform: scale(1.12) rotate(3deg); filter: brightness(1.18); }
+  58% { transform: scale(0.97) rotate(-1deg); filter: brightness(1.04); }
+}
+
+@keyframes p2-stage-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes p2-stage-spark {
+  0%, 100% { opacity: 0; transform: translateY(3px) scale(0.7); }
+  35%, 70% { opacity: 1; transform: translateY(-3px) scale(1); }
 }
 
 .p2-onboard h1,
@@ -1112,6 +1547,7 @@
 .p2-carousel {
   position: relative;
   min-height: 278px;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2072,7 +2508,17 @@
 
 [data-motion='off'] .p2-scope .p2-avatar::before,
 [data-motion='off'] .p2-scope .p2-chip,
-[data-motion='off'] .p2-scope .p2-slide {
+[data-motion='off'] .p2-scope .p2-slide,
+[data-motion='off'] .p2-scope .p2-eq i,
+[data-motion='off'] .p2-scope .p2-signal-label i,
+[data-motion='off'] .p2-scope .p2-stage-halo,
+[data-motion='off'] .p2-scope .p2-stage-orbit,
+[data-motion='off'] .p2-scope .p2-stage-grooves,
+[data-motion='off'] .p2-scope .p2-stage-mark,
+[data-motion='off'] .p2-scope .p2-stage-bars i,
+[data-motion='off'] .p2-scope .p2-stage-flame,
+[data-motion='off'] .p2-scope .p2-stage-spark,
+[data-motion='off'] .p2-scope .p2-stage-streak {
   animation: none !important;
 }
 
@@ -2166,4 +2612,43 @@
 
 .p2-onboard .p2-btn--gradient {
   box-shadow: 0 14px 34px rgba(139, 92, 246, 0.3);
+}
+
+/* Welcome CTA glow: a blurred pill behind the button, not a clipped rectangle.
+   The wrapper (not the button) owns the glow so overflow:hidden cannot cut it. */
+/* The entrance animation leaves a blur(0) filter on these wrappers, which
+   clips the glow to a rectangle. Drop it only for the intro so the halo can
+   spill outside the pill. */
+.p2-flow--welcome,
+.p2-flow--welcome .p2-auth-actions {
+  filter: none !important;
+}
+
+.p2-flow--welcome .p2-auth-actions {
+  position: relative;
+  isolation: isolate;
+}
+
+.p2-flow--welcome .p2-auth-actions::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -18px -12px auto;
+  height: 90px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 62% 105% at 50% 50%,
+    rgba(222, 194, 255, 0.78) 0%,
+    rgba(194, 139, 255, 0.58) 38%,
+    rgba(255, 138, 212, 0.28) 62%,
+    transparent 80%
+  );
+  filter: blur(18px);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.p2-flow--welcome .p2-btn--gradient {
+  box-shadow: none;
+  filter: none;
 }

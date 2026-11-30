@@ -39,17 +39,17 @@ export const SIGN_IN = {
   google: 'Continue with Google',
   phone: 'Continue with phone number',
   localTitle: 'A room of your own.',
-  localBody: 'No account, no cloud. Your profile and library stay on this device.',
+  localBody: 'Real music from Audius, no account needed. Your profile and library stay on this device.',
   localCta: 'Continue on this device',
-  localNote: 'You can add an account and sync later. Nothing leaves this device today.',
-  localWelcomeNote: 'No account needed. Your library stays on this device.',
+  localNote: 'Real music from Audius. Your profile and library stay on this device.',
+  localWelcomeNote: 'No account needed. Real music, kept close on this device.',
   divider: 'or',
   socialHeading: 'Phase 1 providers',
   social: [
     { id: 'google', label: 'Google' },
     { id: 'phone', label: 'Phone' },
   ],
-  legal: 'By continuing you agree to keep your paws to yourself. Demo only — no data leaves this page.',
+  legal: 'Mewzak streams real music from Audius. Your library stays on this device.',
 };
 
 export const AUTH_LOADING = {
@@ -242,7 +242,7 @@ export const SHELL = {
   expandedSidebar: 'Collapse sidebar',
   downloadTitle: 'Get Mewzak',
   downloadBody: 'One room, four ways in. Choose your machine.',
-  downloadFootnote: 'Design preview only — installers ship with Phase 3.',
+  downloadFootnote: 'Installers and the signed debug APK live on GitHub Releases.',
   downloadLabel: 'Download',
 };
 

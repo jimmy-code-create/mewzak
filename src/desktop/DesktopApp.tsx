@@ -56,6 +56,7 @@ import {
 } from '../data';
 import { useSourceSearch } from '../product/search';
 import { CatMark, Logo, Mascot } from '../components/Brand';
+import { StreakBadge } from '../components/ListeningStreak';
 import {
   AlbumCard,
   Art,
@@ -125,6 +126,8 @@ export function Sidebar() {
           <Search size={16} />
         </button>
       </div>
+
+      <StreakBadge className="dk-streak" />
 
       <nav className="dk-nav" aria-label="Main">
         {navItems.map((item) => {
@@ -1379,7 +1382,7 @@ function SettingsPage() {
           </div>
           <div className="dk-about-brand">
             <Logo size={22} />
-            <span>Version 0.3.0 · Phase 3</span>
+            <span>Version 0.5.0 · soft release</span>
           </div>
           <p>Music with soft paws. One React codebase, built for Android, iOS, macOS and Windows.</p>
           <div className="dk-about-links">

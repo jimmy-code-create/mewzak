@@ -957,3 +957,169 @@ html[data-product='true'] #root {
     animation: none;
   }
 }
+
+/* ── Mewzak streak ────────────────────────────────────────────────────────────
+   A small daily ritual, not a fake score. The flame and dots are the loudest
+   thing here; everything else stays quiet enough for the rest of the shell. */
+
+.mzk-streak {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 173, 124, 0.24);
+  background:
+    linear-gradient(110deg, rgba(255, 142, 102, 0.16), rgba(183, 156, 255, 0.11)),
+    var(--surface-1, rgba(20, 20, 26, 0.5));
+  color: var(--text);
+  overflow: hidden;
+  flex: none;
+  isolation: isolate;
+  animation: mzk-streak-in 620ms var(--ease-spring) both;
+}
+
+.mzk-streak::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 28%,
+    rgba(255, 231, 204, 0.2) 48%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+  animation: mzk-streak-sheen 7.5s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.mzk-streak-flame {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #2a0d18;
+  background: radial-gradient(circle at 35% 25%, #ffe0b8 0%, #ff9b63 45%, #ff5b86 100%);
+  box-shadow:
+    0 0 14px rgba(255, 122, 92, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: mzk-streak-flicker 1.9s ease-in-out infinite;
+  flex: none;
+}
+
+.mzk-streak-num {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mzk-streak-unit {
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  line-height: 1;
+  margin-left: -2px;
+}
+
+.mzk-streak-week {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  margin-left: 2px;
+  padding-left: 7px;
+  border-left: 1px solid var(--line);
+}
+
+.mzk-streak-week i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-strong, rgba(255, 255, 255, 0.2));
+  animation: mzk-streak-dot 520ms var(--ease-spring) both;
+}
+
+.mzk-streak-week i:nth-child(2) { animation-delay: 40ms; }
+.mzk-streak-week i:nth-child(3) { animation-delay: 80ms; }
+.mzk-streak-week i:nth-child(4) { animation-delay: 120ms; }
+.mzk-streak-week i:nth-child(5) { animation-delay: 160ms; }
+.mzk-streak-week i:nth-child(6) { animation-delay: 200ms; }
+.mzk-streak-week i:nth-child(7) { animation-delay: 240ms; }
+
+.mzk-streak-week i.is-on {
+  background: #ffb078;
+  box-shadow: 0 0 6px rgba(255, 158, 102, 0.7);
+}
+
+.mzk-streak.is-compact {
+  height: 26px;
+  gap: 5px;
+  padding: 0 8px 0 4px;
+}
+
+.mzk-streak.is-compact .mzk-streak-flame {
+  width: 18px;
+  height: 18px;
+}
+
+.mzk-streak.is-compact .mzk-streak-flame svg {
+  width: 11px;
+  height: 11px;
+}
+
+.mzk-streak.is-compact .mzk-streak-num {
+  font-size: 12px;
+}
+
+.mzk-streak.is-compact .mzk-streak-unit {
+  font-size: 7px;
+}
+
+.mzk-streak.is-compact .mzk-streak-week {
+  display: none;
+}
+
+@keyframes mzk-streak-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mzk-streak-flicker {
+  0%, 100% { transform: scale(1) rotate(-4deg); filter: brightness(1); }
+  32% { transform: scale(1.12) rotate(3deg); filter: brightness(1.18); }
+  58% { transform: scale(0.97) rotate(-1deg); filter: brightness(1.04); }
+}
+
+@keyframes mzk-streak-sheen {
+  0%, 62% { transform: translateX(-120%); }
+  76%, 100% { transform: translateX(120%); }
+}
+
+@keyframes mzk-streak-dot {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mzk-streak,
+  .mzk-streak::after,
+  .mzk-streak-flame,
+  .mzk-streak-week i {
+    animation: none;
+  }
+}

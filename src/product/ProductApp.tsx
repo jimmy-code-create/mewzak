@@ -8,6 +8,7 @@ import { AppProvider, useApp, type AppProfile } from '../store';
 import { installCatalogue, mergeSourceCatalogue, trackById } from '../data';
 import { loadLibrary } from './library';
 import { loadLocalAccount } from './account';
+import { markStreakToday } from './streak';
 import { buildCatalogue, fetchTracksByIds, fetchTrending } from './source';
 
 type BootState = 'loading' | 'ready' | 'error';
@@ -52,7 +53,7 @@ function BootScreen({ state, message, onRetry }: { state: BootState; message?: s
             <CatMark size={46} gradient />
           </span>
           <span className="product-boot-wordmark">mewzak</span>
-          <p className="product-boot-tagline">Soft paws. Real music.</p>
+          <p className="product-boot-tagline">Music with soft paws.</p>
         </div>
 
         {state === 'loading' ? (
@@ -314,6 +315,11 @@ function ProductShell() {
   useEffect(() => {
     window.localStorage.setItem('mewzak.panelWidth', String(panelWidth));
   }, [panelWidth]);
+
+  // One visit per day keeps the streak warm. It is local-only by design.
+  useEffect(() => {
+    markStreakToday();
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.product = 'true';

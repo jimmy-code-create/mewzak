@@ -1,5 +1,15 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { Eye, EyeOff, Flame, Sparkles } from 'lucide-react';
+import { CatMark } from '../components/Brand';
 import { useApp } from '../store';
 import { submitAuth, type AuthMode } from './auth';
 import {
@@ -71,6 +81,80 @@ const STEP_ORDER: OnboardingStep[] = [
   'vibe',
 ];
 const STEP_TOTAL = STEP_ORDER.length;
+
+const WELCOME_BACKGROUNDS = [
+  // Page 1 · deep indigo into violet
+  'radial-gradient(110% 90% at 82% 12%, rgba(155, 92, 255, 0.4) 0%, transparent 58%), radial-gradient(90% 70% at 10% 96%, rgba(72, 42, 160, 0.46) 0%, transparent 64%), linear-gradient(155deg, #0b0d2c 0%, #1c1248 38%, #43258d 72%, #7048d8 100%)',
+  // Page 2 · violet into magenta
+  'radial-gradient(100% 90% at 84% 16%, rgba(255, 96, 210, 0.44) 0%, transparent 62%), radial-gradient(80% 70% at 8% 94%, rgba(151, 48, 220, 0.42) 0%, transparent 63%), linear-gradient(155deg, #22083f 0%, #5b147f 30%, #a62bb9 64%, #ff5cdb 100%)',
+  // Page 3 · plum into blue-violet
+  'radial-gradient(100% 90% at 82% 14%, rgba(80, 105, 255, 0.46) 0%, transparent 62%), radial-gradient(90% 70% at 12% 94%, rgba(190, 72, 154, 0.34) 0%, transparent 62%), linear-gradient(155deg, #2b092b 0%, #4f153f 30%, #522779 62%, #3348c4 100%)',
+];
+
+const EQ_BARS = [0.42, 0.78, 0.56, 0.94, 0.64, 0.86, 0.5, 0.7];
+
+function WelcomeEqualizer() {
+  return (
+    <div className="p2-eq" aria-hidden="true">
+      {EQ_BARS.map((height, index) => (
+        <i
+          key={index}
+          style={{
+            height: `${Math.round(height * 100)}%`,
+            animationDelay: `${index * -120}ms`,
+            animationDuration: `${980 + (index % 3) * 150}ms`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The intro's one loud object: the new record mark, a spinning groove,
+    and the smallest possible streak preview. Decorative, never interactive. */
+function WelcomeStage({ slide }: { slide: number }) {
+  return (
+    <div className="p2-welcome-stage" aria-hidden="true">
+      <span className="p2-stage-halo" />
+      <span className="p2-stage-orbit p2-stage-orbit--a" />
+      <span className="p2-stage-orbit p2-stage-orbit--b" />
+      <span className="p2-stage-disc">
+        <span className="p2-stage-grooves" />
+      </span>
+      <span className="p2-stage-mark">
+        <CatMark size={82} gradient />
+      </span>
+      <span className="p2-stage-label p2-stage-label--left">MZK · 00{slide + 1}</span>
+      <span className="p2-stage-label p2-stage-label--right">side a</span>
+      <span className="p2-stage-bars">
+        {EQ_BARS.slice(0, 5).map((height, index) => (
+          <i
+            key={index}
+            style={{
+              height: `${Math.round(height * 100)}%`,
+              animationDelay: `${index * -180}ms`,
+            }}
+          />
+        ))}
+      </span>
+      <span className="p2-stage-streak">
+        <span className="p2-stage-flame">
+          <Flame size={12} strokeWidth={2.3} />
+        </span>
+        <b>01</b>
+        <span>day one</span>
+        <span className="p2-stage-week">
+          {Array.from({ length: 7 }, (_, index) => (
+            <i key={index} className={index === 0 ? 'is-on' : ''} />
+          ))}
+        </span>
+      </span>
+      <span className="p2-stage-spark p2-stage-spark--a">✦</span>
+      <span className="p2-stage-spark p2-stage-spark--b">✦</span>
+      <span className="p2-stage-spark p2-stage-spark--c">✦</span>
+    </div>
+  );
+}
 
 export function defaultSession(): P2Session {
   const year = new Date().getFullYear() - 12;
@@ -347,6 +431,7 @@ export function OnboardingFlow({
   const savingRef = useRef<number | null>(null);
   const authDelayRef = useRef<number | null>(null);
   const shakeRef = useRef<number | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const bgRef = useRef<OnboardingBackgroundApi>(null);
   const firstBgStep = useRef(true);
   const authSourceRef = useRef<'device' | 'email'>('email');
@@ -576,6 +661,35 @@ export function OnboardingFlow({
     );
   };
 
+  const onCarouselPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    swipeStartRef.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    setPaused(true);
+  };
+
+  const onCarouselPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || start.pointerId !== event.pointerId) {
+      setPaused(false);
+      return;
+    }
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      setSlide((current) =>
+        (current + (dx < 0 ? 1 : ONBOARDING_SLIDES.length - 1)) % ONBOARDING_SLIDES.length,
+      );
+      haptic(3);
+    }
+    setPaused(false);
+  };
+
+  const onCarouselPointerCancel = () => {
+    swipeStartRef.current = null;
+    setPaused(false);
+  };
+
   const activeSlide = ONBOARDING_SLIDES[slide];
   const stepNumber = Math.max(1, STEP_ORDER.indexOf(step) + 1);
   const deep = step === 'create' || step === 'ready' || step === 'vibe';
@@ -587,19 +701,20 @@ export function OnboardingFlow({
         <div
           className={classNames('p2-flow', 'p2-flow--welcome', leaving && 'is-leaving')}
           data-dir={direction}
+          data-slide={slide}
           key="welcome"
         >
-          <div className="p2-welcome-brand p2-stagger-1">
-            <div className="p2-onboard-brand-copy">
-              <P2Wordmark size={26} />
-              <p>Music with soft paws.</p>
-            </div>
+          <div className="p2-stagger-1">
+            <WelcomeStage slide={slide} />
           </div>
 
           <div
             className="p2-carousel p2-stagger-2"
+            onPointerDown={onCarouselPointerDown}
+            onPointerUp={onCarouselPointerUp}
+            onPointerCancel={onCarouselPointerCancel}
             onPointerEnter={() => setPaused(true)}
-            onPointerLeave={() => setPaused(false)}
+            onPointerLeave={onCarouselPointerCancel}
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
           >
@@ -1014,16 +1129,36 @@ export function OnboardingFlow({
     >
       <OnboardingBackgroundLayer ref={bgRef} step={bgStep} motion={motion} />
 
+      <div
+        className={classNames('p2-welcome-atmosphere', step === 'welcome' && 'is-on')}
+        aria-hidden="true"
+      >
+        {WELCOME_BACKGROUNDS.map((background, index) => (
+          <span
+            key={index}
+            className={classNames('p2-welcome-gradient', index === slide && 'is-on')}
+            style={{ background }}
+          />
+        ))}
+      </div>
+
       <div className="p2-onboard-inner">
         <header className="p2-onboard-top">
           <div className="p2-onboard-top-left">
             {step !== 'welcome' ? <P2Back onClick={back} /> : null}
-            {step !== 'welcome' ? <P2Wordmark size={19} /> : null}
+            <P2Wordmark size={step === 'welcome' ? 23 : 19} />
           </div>
           <div className="p2-onboard-top-right">
             {step === 'ready' ? (
               <P2Skip onClick={() => go('vibe', 'forward')}>{READY.skip}</P2Skip>
-            ) : step === 'welcome' ? null : (
+            ) : step === 'welcome' ? (
+              <div className="p2-welcome-signal">
+                <span className="p2-signal-label">
+                  <i /> soft fm
+                </span>
+                <WelcomeEqualizer />
+              </div>
+            ) : (
               <span className="p2-step-count" aria-label={`Step ${stepNumber} of ${STEP_TOTAL}`}>
                 <RollingNumber value={stepNumber} />
                 <span className="p2-step-sep" aria-hidden="true">/</span>

@@ -804,7 +804,7 @@ export function DownloadMenu({
           })}
           <div className="p2-download-note">
             {picked
-              ? `${DOWNLOAD_PLATFORMS.find((p) => p.id === picked)?.label} selected. Installers arrive with Phase 3.`
+              ? `${DOWNLOAD_PLATFORMS.find((p) => p.id === picked)?.label} selected. Installers live on GitHub Releases.`
               : SHELL.downloadFootnote}
           </div>
         </div>

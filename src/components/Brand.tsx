@@ -9,45 +9,60 @@ export function CatMark({
   size = 32,
   className = '',
   gradient = false,
+  mono = false,
 }: {
   size?: number;
   className?: string;
   gradient?: boolean;
+  mono?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
   const gid = `mz-g-${uid}`;
-  const mid = `mz-m-${uid}`;
+  const pid = `mz-p-${uid}`;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="8 8 48 48"
       className={`cat-mark ${className}`}
       aria-hidden="true"
       focusable="false"
     >
-      {gradient && (
-        <defs>
-          <linearGradient id={gid} x1="10" y1="8" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#D8C7FF" />
-            <stop offset="0.55" stopColor="#B79CFF" />
-            <stop offset="1" stopColor="#FFC7A6" />
-          </linearGradient>
-        </defs>
-      )}
       <defs>
-        <mask id={mid} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-          <rect width="64" height="64" fill="#fff" />
-          <ellipse cx="23.6" cy="36.4" rx="3" ry="4.3" fill="#000" />
-          <ellipse cx="40.4" cy="36.4" rx="3" ry="4.3" fill="#000" />
-          <path d="M32 43.4 35.4 46.1 Q32 49.8 28.6 46.1 Z" fill="#000" />
-        </mask>
+        <linearGradient id={gid} x1="20" y1="12" x2="45" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#F2E9FF" />
+          <stop offset="0.42" stopColor="#C9B2FF" />
+          <stop offset="1" stopColor="#7C5CF0" />
+        </linearGradient>
+        <linearGradient id={pid} x1="30" y1="29" x2="37" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFD9C2" />
+          <stop offset="1" stopColor="#FFAE86" />
+        </linearGradient>
       </defs>
-      <g mask={`url(#${mid})`} fill={gradient ? `url(#${gid})` : 'currentColor'}>
-        <path d="M14 26.5 C13 18.5 14.6 9.4 18.1 8.1 C21.4 6.9 27.2 12.8 30.3 17.6 Z" />
-        <path d="M50 26.5 C51 18.5 49.4 9.4 45.9 8.1 C42.6 6.9 36.8 12.8 33.7 17.6 Z" />
-        <path d="M32 14.4 C17.7 14.4 9 26.1 9 38.1 C9 51 19.3 60 32 60 C44.7 60 55 51 55 38.1 C55 26.1 46.3 14.4 32 14.4 Z" />
+      <g fill={gradient ? `url(#${gid})` : 'currentColor'}>
+        <path d="M18.75 28.75 C16.5 21 16.5 14.75 19.25 13.25 C22.25 11.625 26.5 15.75 29.25 21.75 Z" />
+        <path d="M45.25 28.75 C47.5 21 47.5 14.75 44.75 13.25 C41.75 11.625 37.5 15.75 34.75 21.75 Z" />
+        <circle cx="32" cy="34.75" r="18.75" />
       </g>
+      <g fill="none" stroke="#241A38" strokeLinecap="round">
+        <circle cx="32" cy="34.75" r="15.25" strokeOpacity={mono ? 0.2 : 0.16} strokeWidth="0.5" />
+        <circle cx="32" cy="34.75" r="12" strokeOpacity={mono ? 0.18 : 0.14} strokeWidth="0.375" />
+        <circle cx="32" cy="34.75" r="9" strokeOpacity={mono ? 0.16 : 0.12} strokeWidth="0.3125" />
+      </g>
+      <path
+        d="M20 26.25 C23 20.5 27.75 17.75 32.75 17.75"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeOpacity={mono ? 0.18 : 0.34}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <circle cx="32" cy="34.75" r="7.25" fill={mono ? '#0B0B0F' : '#171121'} />
+      <circle cx="32" cy="34.75" r="7.25" fill="none" stroke="#FFFFFF" strokeOpacity="0.06" strokeWidth="0.25" />
+      <path
+        d="M30.5 30.75 C30.5 29.75 31.625 29.125 32.5 29.75 L37.25 32.25 C38.25 32.875 38.25 34.375 37.25 35 L32.5 37.5 C31.625 38.125 30.5 37.5 30.5 36.5 Z"
+        fill={mono ? '#0B0B0F' : `url(#${pid})`}
+      />
     </svg>
   );
 }
@@ -110,7 +125,7 @@ export function AppIcon({
   const style: CSSProperties =
     variant === 'dark'
       ? {
-          background: 'linear-gradient(150deg, #221E30 0%, #121017 48%, #0A090E 100%)',
+          background: 'linear-gradient(150deg, #241A38 0%, #120F1B 52%, #08070C 100%)',
           color: '#CBB7FF',
         }
       : variant === 'light'
@@ -130,7 +145,7 @@ export function AppIcon({
       role="img"
     >
       <span className="app-icon-ring" />
-      <CatMark size={size * 0.66} gradient={variant !== 'tinted'} />
+      <CatMark size={size * 0.56} gradient={variant !== 'tinted'} mono={variant === 'tinted'} />
       <span className="app-icon-gloss" />
     </div>
   );
