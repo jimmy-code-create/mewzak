@@ -101,7 +101,7 @@ export function BrandView() {
             <div className="brand-slab-row">
               <Wordmark size={30} />
               <span className="brand-slab-label">Wordmark</span>
-              <CatMark size={30} />
+              <CatMark size={30} mono />
               <span className="brand-slab-label">Tinted mark</span>
             </div>
             <p>
@@ -121,12 +121,12 @@ export function BrandView() {
               <div className="icon-variant">
                 <AppIcon size={104} />
                 <strong>Dark</strong>
-                <span>Default. Lilac cat, warm ear glint.</span>
+                <span>Default. Lilac record, peach play.</span>
               </div>
               <div className="icon-variant">
                 <AppIcon variant="light" size={104} />
                 <strong>Light</strong>
-                <span>Ink cat on porcelain. For light docks.</span>
+                <span>Ink mark on porcelain. For light docks.</span>
               </div>
               <div className="icon-variant">
                 <AppIcon variant="tinted" size={104} />

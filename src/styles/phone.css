@@ -2528,3 +2528,18 @@ a.ph-action:hover {
   text-transform: uppercase;
   color: rgba(245, 245, 247, 0.28);
 }
+
+/* The home greeting gets a little side column so the streak can sit above
+   the avatar without pushing the queue down. */
+.ph-home-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  flex: none;
+  padding-top: 2px;
+}
+
+.ph-home-side .ph-avatar {
+  margin-top: 0;
+}
