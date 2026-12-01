@@ -1509,6 +1509,199 @@
   box-shadow: 0 0 6px rgba(255, 158, 102, 0.7);
 }
 
+/* ── Quest layer: the climb, played ──────────────────────────────────────── */
+
+.p2-quest {
+  position: absolute;
+  z-index: 2;
+  top: 55px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 230, 200, 0.24);
+  background: rgba(13, 6, 26, 0.56);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow:
+    0 14px 32px rgba(4, 2, 12, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: p2-quest-in 640ms var(--p2-ease) 200ms both;
+  pointer-events: none;
+}
+
+.p2-quest-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #ffe0b4 0%, #ff8ad4 52%, #9b6bff 100%);
+  color: #25082c;
+  font-family: var(--p2-sans);
+  line-height: 1;
+  box-shadow: 0 0 16px rgba(255, 138, 212, 0.45);
+  transform-origin: center;
+}
+
+.p2-quest-badge.is-bump {
+  animation: p2-quest-bump 620ms var(--p2-ease);
+}
+
+.p2-quest-badge small {
+  font-size: 5.5px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.p2-quest-badge b {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.p2-quest-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p2-quest-label {
+  font-family: var(--p2-sans);
+  font-size: 6.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 246, 236, 0.58);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2-quest-track {
+  position: relative;
+  width: 68px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 246, 236, 0.16);
+  overflow: hidden;
+}
+
+.p2-quest-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffd7a8, #ff8ad4 55%, #b18cff);
+  box-shadow: 0 0 9px rgba(255, 138, 212, 0.6);
+  transition: width 420ms var(--p2-ease);
+}
+
+/* The notes over the photograph: the only tappable part of the scene. */
+.p2-quest-tokens {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.p2-token {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 230, 206, 0.46);
+  background: radial-gradient(
+    circle at 34% 26%,
+    rgba(255, 236, 210, 0.46),
+    rgba(255, 138, 212, 0.24) 48%,
+    rgba(126, 74, 214, 0.16)
+  );
+  box-shadow:
+    0 0 0 4px rgba(255, 190, 150, 0.05),
+    0 0 22px rgba(255, 150, 200, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff2e4;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: p2-token-float 8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, opacity;
+}
+
+.p2-token::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 226, 206, 0.24);
+  animation: p2-token-ring 11s linear infinite;
+}
+
+.p2-token i {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 200, 240, 0.9);
+}
+
+.p2-token:focus-visible {
+  outline: 2px solid #ffd9a8;
+  outline-offset: 4px;
+}
+
+.p2-token-pop {
+  position: absolute;
+  font-family: var(--p2-sans);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffe6bd;
+  text-shadow: 0 0 12px rgba(255, 170, 120, 0.7);
+  pointer-events: none;
+  animation: p2-token-pop 900ms var(--p2-ease) both;
+}
+
+@keyframes p2-quest-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes p2-quest-bump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes p2-token-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.86; }
+  44% { transform: translate3d(6px, -14px, 0) scale(1.06); opacity: 1; }
+  72% { transform: translate3d(-4px, -7px, 0) scale(0.98); opacity: 0.9; }
+}
+
+@keyframes p2-token-ring {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes p2-token-pop {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(1.04); }
+}
+
 @keyframes p2-plate-climb {
   from { transform: scale(1.1) translate3d(0, 2.4%, 0); }
   to { transform: scale(1.02) translate3d(-1%, -2.2%, 0); }
@@ -2692,6 +2885,10 @@
 [data-motion='off'] .p2-scope .p2-promo-eq i,
 [data-motion='off'] .p2-scope .p2-promo-track i,
 [data-motion='off'] .p2-scope .p2-welcome-flame,
+[data-motion='off'] .p2-scope .p2-quest,
+[data-motion='off'] .p2-scope .p2-quest-badge.is-bump,
+[data-motion='off'] .p2-scope .p2-token,
+[data-motion='off'] .p2-scope .p2-token::before,
 [data-motion='off'] .p2-scope .p2-welcome-streak {
   animation: none !important;
 }

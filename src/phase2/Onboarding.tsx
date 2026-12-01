@@ -232,6 +232,121 @@ function ScenePromo() {
   );
 }
 
+/* ── Quest layer: the climb, played ─────────────────────────────────────── */
+
+/* Six listening notes drift over the photograph. Deterministic, so a re-render
+   never shuffles them; tapping one pays out a little XP. */
+const QUEST_TOKENS = [
+  { id: 'a', left: 12, top: 24, delay: -1200, duration: 7400 },
+  { id: 'b', left: 31, top: 33, delay: -3400, duration: 8800 },
+  { id: 'c', left: 52, top: 22, delay: -2100, duration: 7800 },
+  { id: 'd', left: 72, top: 31, delay: -4900, duration: 9200 },
+  { id: 'e', left: 90, top: 20, delay: -600, duration: 8200 },
+  { id: 'f', left: 47, top: 38, delay: -5600, duration: 8600 },
+];
+
+const QUEST_XP = 15;
+const QUEST_LEVEL_XP = 100;
+
+/** A tiny game HUD and the notes it pays for. Everything is decorative except
+    the notes themselves, which are real buttons with a label. */
+function WelcomeQuest() {
+  const [xp, setXp] = useState(0);
+  const [collected, setCollected] = useState<string[]>([]);
+  const [pops, setPops] = useState<{ key: number; left: number; top: number }[]>([]);
+  const [bump, setBump] = useState(false);
+  const popKey = useRef(0);
+  const timers = useRef<number[]>([]);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((timer) => window.clearTimeout(timer));
+      timers.current = [];
+    },
+    [],
+  );
+
+  const level = 1 + Math.floor(xp / QUEST_LEVEL_XP);
+  const progress = xp % QUEST_LEVEL_XP;
+
+  const collect = (token: (typeof QUEST_TOKENS)[number]) => {
+    if (collected.includes(token.id)) return;
+    haptic(5);
+    const nextXp = xp + QUEST_XP;
+
+    setCollected((current) => [...current, token.id]);
+    setXp(nextXp);
+    if (Math.floor(nextXp / QUEST_LEVEL_XP) > Math.floor(xp / QUEST_LEVEL_XP)) {
+      setBump(true);
+      timers.current.push(window.setTimeout(() => setBump(false), 620));
+    }
+
+    const key = (popKey.current += 1);
+    setPops((current) => [...current, { key, left: token.left, top: token.top }]);
+    timers.current.push(
+      window.setTimeout(() => setPops((current) => current.filter((pop) => pop.key !== key)), 900),
+    );
+    // The night keeps offering notes; this one comes back upstream later.
+    timers.current.push(
+      window.setTimeout(
+        () => setCollected((current) => current.filter((id) => id !== token.id)),
+        4200,
+      ),
+    );
+  };
+
+  return (
+    <>
+      <div className="p2-quest">
+        <span className={classNames('p2-quest-badge', bump && 'is-bump')}>
+          <small>lvl</small>
+          <b>{String(level).padStart(2, '0')}</b>
+        </span>
+        <span className="p2-quest-meta">
+          <span className="p2-quest-label">
+            soft fm quest · {progress}/{QUEST_LEVEL_XP} xp
+          </span>
+          <span className="p2-quest-track">
+            <i style={{ width: `${progress}%` }} />
+          </span>
+        </span>
+      </div>
+
+      <div className="p2-quest-tokens" role="group" aria-label="Listening notes">
+        {QUEST_TOKENS.map((token) =>
+          collected.includes(token.id) ? null : (
+            <button
+              key={token.id}
+              type="button"
+              className="p2-token"
+              style={{
+                left: `${token.left}%`,
+                top: `${token.top}%`,
+                animationDelay: `${token.delay}ms`,
+                animationDuration: `${token.duration}ms`,
+              }}
+              aria-label="Collect a listening note"
+              onClick={() => collect(token)}
+            >
+              <i aria-hidden="true">♪</i>
+            </button>
+          ),
+        )}
+        {pops.map((pop) => (
+          <span
+            key={pop.key}
+            className="p2-token-pop"
+            style={{ left: `${pop.left}%`, top: `${pop.top}%` }}
+            aria-hidden="true"
+          >
+            +{QUEST_XP} xp
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** A small, honest preview of the streak: day one, one light on. */
 function WelcomeStreak() {
   return (
@@ -1234,6 +1349,7 @@ export function OnboardingFlow({
       </div>
 
       {step === 'welcome' && slide === 1 ? <ScenePromo /> : null}
+      {step === 'welcome' ? <WelcomeQuest /> : null}
 
       <div className="p2-onboard-inner">
         <header className="p2-onboard-top">

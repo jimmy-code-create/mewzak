@@ -11,6 +11,6 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
-    allowedHosts: previewHost ? [previewHost] : [],
+    allowedHosts: previewHost ? previewHost.split(',').map((host) => host.trim()).filter(Boolean) : [],
   },
 });

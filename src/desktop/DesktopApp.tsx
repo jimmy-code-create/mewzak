@@ -1382,7 +1382,7 @@ function SettingsPage() {
           </div>
           <div className="dk-about-brand">
             <Logo size={22} />
-            <span>Version 0.5.1 · soft release</span>
+            <span>Version 0.5.2 · soft release</span>
           </div>
           <p>Music with soft paws. One React codebase, built for Android, iOS, macOS and Windows.</p>
           <div className="dk-about-links">
