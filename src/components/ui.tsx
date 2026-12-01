@@ -42,7 +42,7 @@ import {
   type Playlist,
   type Track,
 } from '../data';
-import { CatMark, Mascot } from './Brand';
+import { PulseMark, Mascot } from './Brand';
 
 /* ── Artwork ───────────────────────────────────────────────────────────────── */
 
@@ -139,7 +139,7 @@ export function Art({
       <svg className="art-shape" viewBox="0 0 120 120" preserveAspectRatio="none">
         {shapeNodes[v]}
       </svg>
-      {v === 3 && <CatMark className="art-mark" gradient />}
+      {v === 3 && <PulseMark className="art-mark" gradient />}
       <span className="art-grain" />
       <span className="art-sheen" />
     </div>

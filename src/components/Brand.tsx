@@ -1,11 +1,13 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 
 /* ────────────────────────────────────────────────────────────────────────────
-   Mewzak brand primitives — cat mark, wordmark, logo lockup, app icon, mascot.
+   Mewzak brand primitives — pulse mark, wordmark, logo lockup, app icon, mascot.
    All vector, all currentColor, all portable.
    ──────────────────────────────────────────────────────────────────────────── */
 
-export function CatMark({
+/** The Mewzak pulse mark: four bars of a live level meter caught mid-song,
+    inside a dashed record groove. No cat, no play button — just signal. */
+export function PulseMark({
   size = 32,
   className = '',
   gradient = false,
@@ -17,52 +19,43 @@ export function CatMark({
   mono?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
-  const gid = `mz-g-${uid}`;
-  const pid = `mz-p-${uid}`;
+  const gid = `mz-pulse-${uid}`;
+  const fill = gradient ? `url(#${gid})` : 'currentColor';
   return (
     <svg
       width={size}
       height={size}
-      viewBox="8 8 48 48"
-      className={`cat-mark ${className}`}
+      viewBox="0 0 64 64"
+      className={`pulse-mark ${className}`}
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        <linearGradient id={gid} x1="20" y1="12" x2="45" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#F2E9FF" />
-          <stop offset="0.42" stopColor="#C9B2FF" />
-          <stop offset="1" stopColor="#7C5CF0" />
-        </linearGradient>
-        <linearGradient id={pid} x1="30" y1="29" x2="37" y2="39" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFD9C2" />
-          <stop offset="1" stopColor="#FFAE86" />
+        <linearGradient id={gid} x1="8" y1="52" x2="56" y2="8" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFB25C" />
+          <stop offset="0.44" stopColor="#FF4D8D" />
+          <stop offset="1" stopColor="#A46BFF" />
         </linearGradient>
       </defs>
-      <g fill={gradient ? `url(#${gid})` : 'currentColor'}>
-        <path d="M18.75 28.75 C16.5 21 16.5 14.75 19.25 13.25 C22.25 11.625 26.5 15.75 29.25 21.75 Z" />
-        <path d="M45.25 28.75 C47.5 21 47.5 14.75 44.75 13.25 C41.75 11.625 37.5 15.75 34.75 21.75 Z" />
-        <circle cx="32" cy="34.75" r="18.75" />
+      {mono || size < 28 ? null : (
+        <circle
+          cx="32"
+          cy="31.5"
+          r="27"
+          fill="none"
+          stroke={fill}
+          strokeOpacity="0.3"
+          strokeWidth="1.5"
+          strokeDasharray="2.5 7.5"
+          strokeLinecap="round"
+        />
+      )}
+      <g fill={fill}>
+        <rect x="9" y="26" width="8.5" height="22" rx="4.25" />
+        <rect x="21" y="16" width="8.5" height="32" rx="4.25" />
+        <rect x="33" y="9" width="8.5" height="39" rx="4.25" />
+        <rect x="45" y="19" width="8.5" height="29" rx="4.25" />
       </g>
-      <g fill="none" stroke="#241A38" strokeLinecap="round">
-        <circle cx="32" cy="34.75" r="15.25" strokeOpacity={mono ? 0.2 : 0.16} strokeWidth="0.5" />
-        <circle cx="32" cy="34.75" r="12" strokeOpacity={mono ? 0.18 : 0.14} strokeWidth="0.375" />
-        <circle cx="32" cy="34.75" r="9" strokeOpacity={mono ? 0.16 : 0.12} strokeWidth="0.3125" />
-      </g>
-      <path
-        d="M20 26.25 C23 20.5 27.75 17.75 32.75 17.75"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeOpacity={mono ? 0.18 : 0.34}
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <circle cx="32" cy="34.75" r="7.25" fill={mono ? '#0B0B0F' : '#171121'} />
-      <circle cx="32" cy="34.75" r="7.25" fill="none" stroke="#FFFFFF" strokeOpacity="0.06" strokeWidth="0.25" />
-      <path
-        d="M30.5 30.75 C30.5 29.75 31.625 29.125 32.5 29.75 L37.25 32.25 C38.25 32.875 38.25 34.375 37.25 35 L32.5 37.5 C31.625 38.125 30.5 37.5 30.5 36.5 Z"
-        fill={mono ? '#0B0B0F' : `url(#${pid})`}
-      />
     </svg>
   );
 }
@@ -70,26 +63,13 @@ export function CatMark({
 export function Wordmark({
   size = 32,
   className = '',
-  tail = true,
 }: {
   size?: number;
   className?: string;
-  tail?: boolean;
 }) {
   return (
     <span className={`wordmark ${className}`} style={{ fontSize: size }}>
       mewzak
-      {tail && (
-        <svg className="wm-tail" viewBox="0 0 64 30" aria-hidden="true" focusable="false">
-          <path
-            d="M4 19.5 C19.5 28 38 26 47 14.5 C51.5 8.5 57 10 55.6 15.4 C54.6 19.3 49.8 19.4 49 15.2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
     </span>
   );
 }
@@ -103,11 +83,11 @@ export function Logo({
   variant?: 'mark' | 'wordmark' | 'lockup';
   className?: string;
 }) {
-  if (variant === 'mark') return <CatMark size={size} className={className} gradient />;
+  if (variant === 'mark') return <PulseMark size={size} className={className} gradient />;
   if (variant === 'wordmark') return <Wordmark size={size} className={className} />;
   return (
     <span className={`logo-lockup ${className}`} aria-label="Mewzak">
-      <CatMark size={size * 1.02} gradient />
+      <PulseMark size={size * 1.02} gradient />
       <Wordmark size={size} />
     </span>
   );
@@ -125,13 +105,14 @@ export function AppIcon({
   const style: CSSProperties =
     variant === 'dark'
       ? {
-          background: 'linear-gradient(150deg, #241A38 0%, #120F1B 52%, #08070C 100%)',
-          color: '#CBB7FF',
+          background:
+            'radial-gradient(135% 105% at 50% 108%, #FFC775 0%, #FF5C86 26%, #C93BD8 54%, #4A1780 80%, #160A2E 100%)',
+          color: '#FFF6EC',
         }
       : variant === 'light'
         ? {
-            background: 'linear-gradient(150deg, #FFFFFF 0%, #F5F1FF 55%, #EDE6FC 100%)',
-            color: '#2C1E4F',
+            background: 'linear-gradient(150deg, #FFF6EC 0%, #FFE1E9 52%, #F1E7FF 100%)',
+            color: '#C93BD8',
           }
         : {
             background: 'linear-gradient(150deg, #E9E6EF 0%, #CFCBDA 100%)',
@@ -145,7 +126,7 @@ export function AppIcon({
       role="img"
     >
       <span className="app-icon-ring" />
-      <CatMark size={size * 0.56} gradient={variant !== 'tinted'} mono={variant === 'tinted'} />
+      <PulseMark size={size * 0.62} gradient={variant !== 'tinted'} mono={variant === 'tinted'} />
       <span className="app-icon-gloss" />
     </div>
   );

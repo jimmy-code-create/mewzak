@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK (debug, unsigned)
+    name: Android APK (arm64, size-optimised)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -40,9 +40,12 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0" "ndk;27.0.12077973"
           echo "NDK_HOME=$SDK/ndk/27.0.12077973" >> "$GITHUB_ENV"
 
+      # One ABI only. A universal debug APK carries four unstripped Rust
+      # binaries and lands around 400 MB; a stripped arm64 release build is a
+      # normal, installable 30–50 MB download.
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -59,16 +62,18 @@ jobs:
       - name: Apply branded app icon to Android project
         run: npx tauri icon src-tauri/icons/icon.png
 
-      - name: Build debug APK
-        run: npx tauri android build --debug --apk
+      - name: Build arm64 APK (release profile, stripped)
+        run: npx tauri android build --apk --target aarch64 --ci
 
       - name: Package Android APK
         run: |
+          set -e
           APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -1)
           test -n "$APK"
           cp "$APK" "Mewzak-${{ github.ref_name }}-debug.apk"
+          ls -lh "Mewzak-${{ github.ref_name }}-debug.apk"
 
-      # Tauri's debug APK is unsigned in CI. Sign it so Android will install it.
+      # The release build is unsigned in CI. Sign it so Android will install it.
       # This is a throwaway debug key, not a Play Store/release signing key.
       - name: Sign debug APK
         run: |

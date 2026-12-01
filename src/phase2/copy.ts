@@ -15,14 +15,14 @@ export const MIN_AGE = 13;
 
 export const ONBOARDING_SLIDES = [
   {
-    eyebrow: 'A quieter listen',
-    title: 'Music that lowers its voice.',
-    body: 'A player for slow evenings, clean windows, and the songs you keep almost to yourself.',
+    eyebrow: 'One · the climb',
+    title: 'Dinner, five floors up.',
+    body: 'He took the fire escape with a whole fish in his mouth and no plan at all.',
   },
   {
-    eyebrow: 'Your room, your tempo',
-    title: 'Nothing here is in a hurry.',
-    body: 'No shouting carousels. No algorithmic rush. Just the next right song, and then the one after it.',
+    eyebrow: 'Two · the rooftop',
+    title: 'Then he heard her.',
+    body: 'A stranger on the roof, headphones on, dancing like nobody could see. He stayed for the song.',
   },
   {
     eyebrow: 'A little purr in the machine',

@@ -33,11 +33,7 @@ type PaletteConfig = {
   orbMid: string;
   orbEdge: string;
   rim: string;
-  blobA: string;
-  blobB: string;
-  blobC: string;
   orb: Vec2;
-  blobs: [Vec2, Vec2, Vec2];
   ringSpeed: number;
 };
 
@@ -51,11 +47,7 @@ type Palette = {
   orbMid: Rgb;
   orbEdge: Rgb;
   rim: Rgb;
-  blobA: Rgb;
-  blobB: Rgb;
-  blobC: Rgb;
   orb: Vec2;
-  blobs: [Vec2, Vec2, Vec2];
   ringSpeed: number;
 };
 
@@ -69,7 +61,6 @@ type FrameState = {
   orbScale: number;
   ringSpeed: number;
   palette: Palette;
-  blobs: [Vec2, Vec2, Vec2];
   grain: number;
   width: number;
   height: number;
@@ -85,7 +76,7 @@ export type OnboardingBackgroundApi = {
 
 /* ── Palette ──────────────────────────────────────────────────────────────── */
 
-const WARM: Omit<PaletteConfig, 'orb' | 'blobs' | 'ringSpeed'> = {
+const WARM: Omit<PaletteConfig, 'orb' | 'ringSpeed'> = {
   top: '#4B2BA8',
   mid: '#2B1159',
   bottom: '#120724',
@@ -95,12 +86,9 @@ const WARM: Omit<PaletteConfig, 'orb' | 'blobs' | 'ringSpeed'> = {
   orbMid: '#B06BFF',
   orbEdge: '#3A1A78',
   rim: '#E2C7FF',
-  blobA: '#9B5CFF',
-  blobB: '#C95CFF',
-  blobC: '#1B0B3A',
 };
 
-const DEEP: Omit<PaletteConfig, 'orb' | 'blobs' | 'ringSpeed'> = {
+const DEEP: Omit<PaletteConfig, 'orb' | 'ringSpeed'> = {
   top: '#1B0C33',
   mid: '#241046',
   bottom: '#0B0516',
@@ -110,9 +98,6 @@ const DEEP: Omit<PaletteConfig, 'orb' | 'blobs' | 'ringSpeed'> = {
   orbMid: '#8A4BD0',
   orbEdge: '#2A1150',
   rim: '#CBA6FF',
-  blobA: '#6B2BD9',
-  blobB: '#3C1C70',
-  blobC: '#120724',
 };
 
 /**
@@ -123,7 +108,6 @@ const STEP_PALETTES: PaletteConfig[] = [
   {
     ...WARM,
     orb: [0.8, 0.8],
-    blobs: [[0.14, 0.7], [0.86, 0.34], [0.5, 0.06]],
     ringSpeed: 1,
   },
   {
@@ -131,21 +115,18 @@ const STEP_PALETTES: PaletteConfig[] = [
     top: '#5530B8',
     mid: '#2E125E',
     orb: [0.74, 0.76],
-    blobs: [[0.1, 0.64], [0.9, 0.3], [0.54, 0.1]],
     ringSpeed: 0.95,
   },
   {
     ...WARM,
     top: '#6336C8',
     orb: [0.84, 0.82],
-    blobs: [[0.2, 0.74], [0.82, 0.4], [0.44, 0.05]],
     ringSpeed: 1.05,
   },
   {
     ...WARM,
     top: '#4E2A9E',
     orb: [0.72, 0.8],
-    blobs: [[0.24, 0.6], [0.76, 0.34], [0.5, 0.12]],
     ringSpeed: 1.35,
   },
   {
@@ -153,13 +134,11 @@ const STEP_PALETTES: PaletteConfig[] = [
     top: '#5630AE',
     mid: '#2A1057',
     orb: [0.78, 0.74],
-    blobs: [[0.18, 0.7], [0.88, 0.44], [0.4, 0.1]],
     ringSpeed: 1,
   },
   {
     ...DEEP,
     orb: [0.86, 0.78],
-    blobs: [[0.28, 0.7], [0.72, 0.3], [0.5, 0.05]],
     ringSpeed: 0.72,
   },
   {
@@ -167,7 +146,6 @@ const STEP_PALETTES: PaletteConfig[] = [
     top: '#221040',
     mid: '#251247',
     orb: [0.7, 0.74],
-    blobs: [[0.2, 0.6], [0.8, 0.5], [0.55, 0.15]],
     ringSpeed: 0.68,
   },
   {
@@ -175,7 +153,6 @@ const STEP_PALETTES: PaletteConfig[] = [
     top: '#2A1248',
     mid: '#2A1647',
     orb: [0.8, 0.8],
-    blobs: [[0.25, 0.75], [0.75, 0.35], [0.5, 0.1]],
     ringSpeed: 0.78,
   },
 ];
@@ -190,11 +167,7 @@ const OUTRO_COLORS: Palette = {
   orbMid: hexToRgb('#6B3BB0'),
   orbEdge: hexToRgb('#221040'),
   rim: hexToRgb('#D7B8FF'),
-  blobA: hexToRgb('#5B2A9E'),
-  blobB: hexToRgb('#2E1550'),
-  blobC: hexToRgb('#0E051C'),
   orb: [0.5, 0.55],
-  blobs: [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]],
   ringSpeed: 3.4,
 };
 
@@ -257,11 +230,7 @@ function resolvePalette(config: PaletteConfig): Palette {
     orbMid: hexToRgb(config.orbMid),
     orbEdge: hexToRgb(config.orbEdge),
     rim: hexToRgb(config.rim),
-    blobA: hexToRgb(config.blobA),
-    blobB: hexToRgb(config.blobB),
-    blobC: hexToRgb(config.blobC),
     orb: config.orb,
-    blobs: config.blobs,
     ringSpeed: config.ringSpeed,
   };
 }
@@ -277,15 +246,7 @@ function lerpPalette(a: Palette, b: Palette, t: number): Palette {
     orbMid: lerpRgb(a.orbMid, b.orbMid, t),
     orbEdge: lerpRgb(a.orbEdge, b.orbEdge, t),
     rim: lerpRgb(a.rim, b.rim, t),
-    blobA: lerpRgb(a.blobA, b.blobA, t),
-    blobB: lerpRgb(a.blobB, b.blobB, t),
-    blobC: lerpRgb(a.blobC, b.blobC, t),
     orb: lerpVec2(a.orb, b.orb, t),
-    blobs: [
-      lerpVec2(a.blobs[0], b.blobs[0], t),
-      lerpVec2(a.blobs[1], b.blobs[1], t),
-      lerpVec2(a.blobs[2], b.blobs[2], t),
-    ],
     ringSpeed: lerp(a.ringSpeed, b.ringSpeed, t),
   };
 }
@@ -324,12 +285,6 @@ uniform vec3 uOrbCore;
 uniform vec3 uOrbMid;
 uniform vec3 uOrbEdge;
 uniform vec3 uRim;
-uniform vec3 uBlobA;
-uniform vec3 uBlobB;
-uniform vec3 uBlobC;
-uniform vec2 uBlobPosA;
-uniform vec2 uBlobPosB;
-uniform vec2 uBlobPosC;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -365,124 +320,50 @@ vec3 softLight(vec3 base, vec3 blend) {
   return mix(low, high, step(vec3(0.5), blend));
 }
 
-float blobField(vec2 p, vec2 center, float radius) {
-  vec2 delta = p - center;
-  return exp(-dot(delta, delta) / (radius * radius));
-}
-
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float aspect = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
-  vec2 orb = vec2(uOrb.x * aspect, uOrb.y);
-  vec2 op = p - orb;
-  float orbR = 0.235 * min(uRes.x, uRes.y) / uRes.y * uOrbScale;
 
-  /* Base: dark burnt orange at the top, rust through the middle, near-black
-     maroon at the bottom. The noise keeps the field from ever looking flat. */
+  /* Base field: deep violet to near-black. The noise keeps it from ever
+     looking like a flat fill. */
   float topness = 1.0 - uv.y;
   vec3 col = mix(uBottom, uMid, smoothstep(0.02, 0.66, topness));
   col = mix(col, uTop, smoothstep(0.52, 1.0, topness));
   float field = fbm(vec2(uv.x * 2.8 + uTime * 0.005, uv.y * 3.4 - uTime * 0.004));
-  col *= 0.88 + 0.22 * field;
+  col *= 0.9 + 0.2 * field;
 
-  vec2 glowCenter = vec2(0.78 * aspect, 0.92);
-  col += uGlow * exp(-length(p - glowCenter) * 2.4) * 0.14;
+  /* One soft key light off the top-right corner. No orb, no blobs. */
+  vec2 key = vec2(0.88 * aspect, 1.04);
+  col += uGlow * exp(-length(p - key) * 2.2) * 0.13;
 
-  /* Molten blobs. */
-  float bA = blobField(p, vec2(uBlobPosA.x * aspect, uBlobPosA.y), 0.30);
-  float bB = blobField(p, vec2(uBlobPosB.x * aspect, uBlobPosB.y), 0.26);
-  float bC = blobField(p, vec2(uBlobPosC.x * aspect, uBlobPosC.y), 0.34);
-  col = mix(col, uBlobA, bA * 0.24);
-  col = mix(col, uBlobB, bB * 0.18);
-  col = mix(col, uBlobC, bC * 0.30);
-  col += uBlobA * bA * 0.035;
+  /* A slow veil drifting through the middle keeps the room alive. */
+  float veil = fbm(vec2(uv.x * 1.5 + uTime * 0.008, uv.y * 2.1 - uTime * 0.005));
+  col = mix(col, uMid, smoothstep(0.42, 1.0, veil) * 0.14);
+  col += uGlow * smoothstep(0.55, 1.0, veil) * 0.02;
 
-  /* Ripples: slow vinyl grooves plus three rings that expand from the orb.
-     A new ring leaves the orb every four seconds. */
-  float r = length(op);
-  float angle = atan(op.y, op.x);
-  float warp = (fbm(vec2(angle * 1.8 + 4.0, r * 6.5 - uTime * 0.025)) - 0.5) * 0.075;
-  warp += 0.012 * sin(angle * 5.0 + uTime * 0.16);
-  float rr = r + warp;
-  float ringMask = smoothstep(0.0, 0.05, r) * (1.0 - smoothstep(0.75, 1.35, r));
-  float band = 0.0;
-  for (int i = 0; i < 7; i++) {
-    float base = 0.10 + float(i) * 0.14;
-    float wobble = warp * (0.6 + float(i) * 0.12) + 0.01 * sin(angle * float(i + 3) + uTime * 0.1);
-    float bandWidth = 0.012 + float(i) * 0.003;
-    float delta = (rr - (base + wobble)) / bandWidth;
-    band += exp(-delta * delta) * (0.55 + 0.45 * sin(float(i) * 1.7 + uTime * 0.22 * uRingSpeed));
-  }
-  vec3 rippleTint = mix(vec3(1.0, 0.86, 0.72), uRim, 0.28);
-  col += rippleTint * band * 0.016 * ringMask;
-  col -= uBottom * band * 0.006 * ringMask;
-
-  float ringSum = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float phase = fract(uTime * uRingSpeed / 12.0 + float(i) / 3.0);
-    float radius = phase * 1.35;
-    float width = 0.012 + phase * 0.035;
-    float delta = (rr - radius) / width;
-    float ring = exp(-delta * delta);
-    ring *= (1.0 - phase) * smoothstep(0.0, 0.06, phase);
-    ringSum += ring;
-  }
-  col += rippleTint * ringSum * 0.05;
-  col -= uBottom * ringSum * 0.018;
-
+  /* Step change: the room brightens for a beat, never a ring. */
   if (uPulseAge >= 0.0) {
-    float pulseRadius = uPulseAge * 0.55;
-    float pulseWidth = 0.014 + uPulseAge * 0.01;
-    float delta = (rr - pulseRadius) / pulseWidth;
-    float pulse = exp(-delta * delta) * exp(-uPulseAge * 1.25);
-    col += rippleTint * pulse * 0.18;
+    col *= 1.0 + 0.07 * exp(-uPulseAge * 1.6);
   }
 
-  /* The orb: a molten sphere, not a matte ball. */
-  float rrO = length(op) / max(orbR, 0.0001);
-  float inside = 1.0 - smoothstep(0.965, 1.015, rrO);
-  float molten = fbm(op * 13.0 + vec2(uTime * 0.05, -uTime * 0.035));
-  vec3 surf = mix(uOrbEdge, uOrbMid, 1.0 - smoothstep(0.28, 1.0, rrO));
-  surf = mix(surf, uOrbCore, pow(max(0.0, 1.0 - rrO), 2.4) * 0.88);
-  surf *= 0.86 + 0.28 * molten;
-
-  vec2 lightDir = normalize(vec2(-0.48, 0.72));
-  float ndl = clamp(dot(normalize(op + vec2(0.0001)), lightDir), -1.0, 1.0);
-  surf *= 0.72 + 0.42 * max(ndl, 0.0);
-
-  vec2 highlightOffset = vec2(-0.22, 0.26) * orbR;
-  float highlight = exp(-pow(length(op - highlightOffset) / (0.20 * orbR), 2.0));
-  surf += uOrbCore * highlight * 0.5;
-  float coreGlow = exp(-pow(length(op) / (0.58 * orbR), 2.0));
-  surf += uOrbCore * coreGlow * 0.22;
-
-  col = mix(col, surf, inside);
-  float rim = smoothstep(0.82, 0.97, rrO) * (1.0 - smoothstep(0.97, 1.04, rrO));
-  col += uRim * rim * 0.20;
-  col += uOrbMid * exp(-max(rrO - 0.85, 0.0) * 2.6) * 0.08;
-  col += uGlow * exp(-length(op) * 3.4) * 0.08;
-
-  /* Vignette: corners fall to #0C0418 and the edges stay quiet. */
+  /* Vignette: corners fall away, edges stay quiet. */
   float vignetteDistance = length((uv - vec2(0.5)) * vec2(aspect * 0.82, 1.0));
-  float vignette = smoothstep(0.24, 1.02, vignetteDistance);
-  col = mix(col, uCorner, vignette * 0.92);
-  col *= 1.0 - 0.16 * smoothstep(0.5, 1.0, vignetteDistance);
+  float vignette = smoothstep(0.22, 1.04, vignetteDistance);
+  col = mix(col, uCorner, vignette * 0.9);
+  col *= 1.0 - 0.14 * smoothstep(0.5, 1.0, vignetteDistance);
 
-  /* Intro: near-black, an amber point blooms at the orb, then the warm field
-     floods outward. Grain is applied last, after the flood. */
-  float introDistance = length((uv - vec2(uOrb.x, uOrb.y)) * vec2(aspect, 1.0));
+  /* Intro: darkness parts from the upper third, then the field floods in. */
+  vec2 introCenter = vec2(0.5 * aspect, 0.62);
+  float introDistance = length(p - introCenter);
   float reveal = smoothstep(0.0, 1.0, uIntro * 1.45 - introDistance * 0.22);
-  vec3 night = vec3(0.010, 0.002, 0.005);
+  vec3 night = vec3(0.012, 0.006, 0.022);
   col = mix(night, col, reveal);
-  float point = exp(-introDistance * introDistance * 1400.0) * (1.0 - smoothstep(0.0, 0.30, uIntro));
-  col += uOrbCore * point * 0.7;
-  col += uGlow * exp(-introDistance * 26.0) * (1.0 - smoothstep(0.0, 0.5, uIntro)) * 0.12;
 
-  /* Outro: the room darkens toward maroon before the layer fades away. */
-  col = mix(col, vec3(0.13, 0.025, 0.035), uOutro * 0.72);
+  /* Outro: the room settles to near-black before the layer fades away. */
+  col = mix(col, vec3(0.035, 0.015, 0.06), uOutro * 0.7);
 
-  /* Animated film grain: soft-light, 8–10%. */
+  /* Animated film grain: soft-light, 8-10%. */
   float grain = hash21(gl_FragCoord.xy + floor(uTime * 24.0) * vec2(37.0, 17.0)) - 0.5;
   vec3 soft = softLight(clamp(col, 0.0, 1.0), vec3(grain + 0.5));
   col = mix(col, soft, 0.10 * uGrain);
@@ -511,12 +392,6 @@ const UNIFORM_NAMES = [
   'uOrbMid',
   'uOrbEdge',
   'uRim',
-  'uBlobA',
-  'uBlobB',
-  'uBlobC',
-  'uBlobPosA',
-  'uBlobPosB',
-  'uBlobPosC',
 ] as const;
 
 /* ── Engine ───────────────────────────────────────────────────────────────── */
@@ -940,7 +815,7 @@ export class OnboardingBackground {
     if (outro > 0) {
       palette = lerpPalette(
         palette,
-        { ...OUTRO_COLORS, orb: palette.orb, blobs: palette.blobs },
+        { ...OUTRO_COLORS, orb: palette.orb },
         outroEase,
       );
     }
@@ -955,18 +830,6 @@ export class OnboardingBackground {
     const orb: Vec2 = [palette.orb[0] + this.parallax[0], palette.orb[1] + this.parallax[1]];
     const orbScale = staticMode ? 1.015 : 1 + 0.015 + 0.015 * Math.sin(time * 1.15);
 
-    const blobs = palette.blobs.map((blob, index) => {
-      const phase = index * 2.1 + 0.7;
-      const driftX = Math.sin(time * ((Math.PI * 2) / 22) + phase) * 0.045;
-      const driftY = Math.cos(time * ((Math.PI * 2) / 27) + phase * 1.3) * 0.035;
-      let x = blob[0] + driftX + this.parallax[0] * 0.3;
-      let y = blob[1] + driftY + this.parallax[1] * 0.3;
-      if (outro > 0) {
-        x = lerp(x, 0.5, outroEase * 0.85);
-        y = lerp(y, 0.42, outroEase * 0.85);
-      }
-      return [x, y] as Vec2;
-    }) as [Vec2, Vec2, Vec2];
 
     let pulseAge = -1;
     if (!staticMode && !this.finishing) {
@@ -984,7 +847,6 @@ export class OnboardingBackground {
       orbScale,
       ringSpeed: palette.ringSpeed * (1 + outroEase * 4.2),
       palette,
-      blobs,
       grain: staticMode ? 0.8 : smoothstep(0.72, 1, intro),
       width: this.cssWidth,
       height: this.cssHeight,
@@ -1028,12 +890,6 @@ export class OnboardingBackground {
     gl.uniform3f(u.uOrbMid ?? null, palette.orbMid[0], palette.orbMid[1], palette.orbMid[2]);
     gl.uniform3f(u.uOrbEdge ?? null, palette.orbEdge[0], palette.orbEdge[1], palette.orbEdge[2]);
     gl.uniform3f(u.uRim ?? null, palette.rim[0], palette.rim[1], palette.rim[2]);
-    gl.uniform3f(u.uBlobA ?? null, palette.blobA[0], palette.blobA[1], palette.blobA[2]);
-    gl.uniform3f(u.uBlobB ?? null, palette.blobB[0], palette.blobB[1], palette.blobB[2]);
-    gl.uniform3f(u.uBlobC ?? null, palette.blobC[0], palette.blobC[1], palette.blobC[2]);
-    gl.uniform2f(u.uBlobPosA ?? null, state.blobs[0][0], state.blobs[0][1]);
-    gl.uniform2f(u.uBlobPosB ?? null, state.blobs[1][0], state.blobs[1][1]);
-    gl.uniform2f(u.uBlobPosC ?? null, state.blobs[2][0], state.blobs[2][1]);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -1044,9 +900,6 @@ export class OnboardingBackground {
     const { width, height, palette } = state;
     const min = Math.min(width, height);
     const max = Math.max(width, height);
-    const orbX = state.orb[0] * width;
-    const orbY = (1 - state.orb[1]) * height;
-    const orbR = 0.235 * min * state.orbScale;
 
     ctx.save();
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
@@ -1060,113 +913,41 @@ export class OnboardingBackground {
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, width, height);
 
-    const topGlow = ctx.createRadialGradient(width * 0.78, height * 0.08, 0, width * 0.78, height * 0.08, max * 0.7);
-    topGlow.addColorStop(0, cssRgb(palette.glow, 0.22));
-    topGlow.addColorStop(1, cssRgb(palette.glow, 0));
-    ctx.fillStyle = topGlow;
+    /* One soft key light, off the top-right corner. No orb, no blobs. */
+    ctx.globalCompositeOperation = 'screen';
+    const key = ctx.createRadialGradient(
+      width * 0.9,
+      -height * 0.06,
+      0,
+      width * 0.9,
+      -height * 0.06,
+      max * 0.78,
+    );
+    key.addColorStop(0, cssRgb(palette.glow, 0.26));
+    key.addColorStop(1, cssRgb(palette.glow, 0));
+    ctx.fillStyle = key;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.globalCompositeOperation = 'screen';
-    const blobColors = [palette.blobA, palette.blobB, palette.blobC];
-    const blobAlphas = [0.25, 0.18, 0.3];
-    state.blobs.forEach((blob, index) => {
-      const x = blob[0] * width;
-      const y = (1 - blob[1]) * height;
-      const radius = min * (index === 2 ? 0.46 : 0.38);
-      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      gradient.addColorStop(0, cssRgb(blobColors[index], blobAlphas[index]));
-      gradient.addColorStop(1, cssRgb(blobColors[index], 0));
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.globalCompositeOperation = 'source-over';
-    const maxRing = Math.hypot(width, height) * 1.15;
-    const rippleTint: Rgb = [
-      lerp(1, palette.rim[0], 0.28),
-      lerp(0.86, palette.rim[1], 0.28),
-      lerp(0.72, palette.rim[2], 0.28),
-    ];
-
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 8; i += 1) {
-      const radius = min * (0.16 + i * 0.11);
-      ctx.strokeStyle =
-        i % 2 === 0 ? cssRgb(rippleTint, 0.024) : cssRgb(palette.bottom, 0.05);
-      drawWobblyCircle(ctx, orbX, orbY, radius, 2 + i * 0.35, state.time * 0.15 + i, 56);
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < 3; i += 1) {
-      const phase = (state.time * state.ringSpeed / 12 + i / 3) % 1;
-      const radius = phase * maxRing;
-      const alpha = (1 - phase) * 0.1;
-      ctx.strokeStyle = cssRgb(rippleTint, alpha);
-      ctx.lineWidth = 1.2 + phase * 2;
-      drawWobblyCircle(ctx, orbX, orbY, radius, 6 + phase * 16, state.time * 0.22 + i * 2, 72);
-      ctx.stroke();
-    }
-    ctx.lineWidth = 1;
+    /* A veil drifting through the middle keeps the field alive. */
+    const veilY = height * (0.44 + 0.05 * Math.sin(state.time * 0.13));
+    const veil = ctx.createRadialGradient(
+      width * 0.42,
+      veilY,
+      min * 0.1,
+      width * 0.42,
+      veilY,
+      max * 0.62,
+    );
+    veil.addColorStop(0, cssRgb(palette.mid, 0.22));
+    veil.addColorStop(1, cssRgb(palette.mid, 0));
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, width, height);
 
     if (state.pulseAge >= 0) {
-      const radius = state.pulseAge * 0.55 * max;
-      const alpha = Math.exp(-state.pulseAge * 1.25) * 0.2;
-      ctx.strokeStyle = cssRgb(rippleTint, alpha);
-      ctx.lineWidth = 1.5;
-      drawWobblyCircle(ctx, orbX, orbY, radius, 10, state.time, 72);
-      ctx.stroke();
-      ctx.lineWidth = 1;
+      ctx.fillStyle = `rgba(255, 236, 255, ${0.06 * Math.exp(-state.pulseAge * 1.6)})`;
+      ctx.fillRect(0, 0, width, height);
     }
-
-    const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.45, orbX, orbY, orbR * 2.7);
-    halo.addColorStop(0, cssRgb(palette.orbMid, 0.2));
-    halo.addColorStop(0.55, cssRgb(palette.orbMid, 0.07));
-    halo.addColorStop(1, cssRgb(palette.orbMid, 0));
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR * 2.7, 0, Math.PI * 2);
-    ctx.fill();
-
-    const body = ctx.createRadialGradient(
-      orbX - orbR * 0.28,
-      orbY - orbR * 0.3,
-      orbR * 0.04,
-      orbX,
-      orbY,
-      orbR,
-    );
-    body.addColorStop(0, cssRgb(palette.orbCore));
-    body.addColorStop(0.28, cssRgb(palette.orbMid));
-    body.addColorStop(0.82, cssRgb(palette.orbEdge));
-    body.addColorStop(1, cssRgb(palette.orbEdge));
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-    ctx.fill();
-
-    const highlight = ctx.createRadialGradient(
-      orbX - orbR * 0.24,
-      orbY - orbR * 0.28,
-      0,
-      orbX - orbR * 0.24,
-      orbY - orbR * 0.28,
-      orbR * 0.52,
-    );
-    highlight.addColorStop(0, 'rgba(255, 246, 236, 0.34)');
-    highlight.addColorStop(1, 'rgba(255, 246, 236, 0)');
-    ctx.fillStyle = highlight;
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = cssRgb(palette.rim, 0.34);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR * 0.985, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 1;
+    ctx.globalCompositeOperation = 'source-over';
 
     const vignette = ctx.createRadialGradient(
       width * 0.5,
@@ -1186,31 +967,28 @@ export class OnboardingBackground {
       const reveal = easeInOutCubic(state.intro);
       const reach = Math.hypot(width, height) * 1.2;
       if (reveal <= 0.001) {
-        ctx.fillStyle = 'rgba(2, 1, 3, 0.99)';
+        ctx.fillStyle = 'rgba(2, 1, 6, 0.99)';
         ctx.fillRect(0, 0, width, height);
       } else {
         const radius = Math.max(1, reveal * reach);
-        const hole = ctx.createRadialGradient(orbX, orbY, radius * 0.45, orbX, orbY, radius);
-        hole.addColorStop(0, 'rgba(2, 1, 3, 0)');
-        hole.addColorStop(0.7, 'rgba(2, 1, 3, 0.3)');
-        hole.addColorStop(1, 'rgba(2, 1, 3, 0.98)');
+        const hole = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.38,
+          radius * 0.45,
+          width * 0.5,
+          height * 0.38,
+          radius,
+        );
+        hole.addColorStop(0, 'rgba(2, 1, 6, 0)');
+        hole.addColorStop(0.7, 'rgba(2, 1, 6, 0.3)');
+        hole.addColorStop(1, 'rgba(2, 1, 6, 0.98)');
         ctx.fillStyle = hole;
         ctx.fillRect(0, 0, width, height);
-      }
-      const point = (1 - smoothstep(0, 0.3, state.intro)) * 0.7;
-      if (point > 0) {
-        const amber = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, orbR * 0.7);
-        amber.addColorStop(0, cssRgb(palette.orbCore, point));
-        amber.addColorStop(1, cssRgb(palette.orbCore, 0));
-        ctx.fillStyle = amber;
-        ctx.beginPath();
-        ctx.arc(orbX, orbY, orbR * 0.7, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
 
     if (state.outro > 0) {
-      ctx.fillStyle = `rgba(28, 6, 10, ${state.outroEase * 0.72})`;
+      ctx.fillStyle = `rgba(10, 4, 20, ${state.outroEase * 0.72})`;
       ctx.fillRect(0, 0, width, height);
     }
 
@@ -1256,31 +1034,6 @@ export class OnboardingBackground {
       this.grainPattern = ctx.createPattern(this.grainCanvas, 'repeat');
     }
   }
-}
-
-function drawWobblyCircle(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  wobble: number,
-  phase: number,
-  segments: number,
-) {
-  if (!Number.isFinite(radius) || radius <= 0) return;
-  ctx.beginPath();
-  for (let i = 0; i <= segments; i += 1) {
-    const angle = (i / segments) * Math.PI * 2;
-    const r =
-      radius +
-      Math.sin(angle * 5 + phase) * wobble +
-      Math.sin(angle * 3 - phase * 0.7) * wobble * 0.45;
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
 }
 
 /* ── React wrapper ────────────────────────────────────────────────────────── */
